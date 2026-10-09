@@ -1,6 +1,6 @@
 # JSONLogic 存量筛选规则接入 QueryX/foxql
 
-仓库源码提供 `kaigeliang/jsonlogic/queryx` **native** 接入包。它将有类型约束的 JSONLogic 筛选规则导入现有 QueryX 表达式，复用 foxql 生成参数化 SQL。Mooncakes 0.2.0 包含该适配器；旧版 0.1.0 只包含求值核心。也可通过源码 workspace 使用。
+仓库源码提供 `kaigeliang/jsonlogic/queryx` **native** 接入包。它将有类型约束的 JSONLogic 筛选规则导入现有 QueryX 表达式，复用 foxql 生成参数化 SQL。Mooncakes 0.2.1 包含该适配器；旧版 0.1.0 只包含求值核心。也可通过源码 workspace 使用。
 
 ## 要解决的问题
 

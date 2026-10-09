@@ -25,6 +25,14 @@ const {Formio} = await import('@formio/js/form');
 const {jsonLogic} = await import('@formio/core/utils');
 const schema = JSON.parse(await readFile(new URL('../examples/browser/form.json', import.meta.url), 'utf8'));
 assert.equal(validateFormioSchema(schema).length, 3);
+const layouts = {components: [
+  {type: 'columns', key: 'columns', columns: [{components: [schema.components[3]]}]},
+  {type: 'table', key: 'table', rows: [[{components: [schema.components[4]]}]]},
+  {type: 'panel', key: 'panel', components: [schema.components[5]],
+    defaultValue: {type: 'textfield', key: 'literal', customConditional: 'opaque data'},
+    metadata: {type: 'textfield', key: 'literal', calculateValue: {_sum: [1]}}},
+]};
+assert.deepEqual(validateFormioSchema(layouts).map(row => row.purpose), ['calculation', 'condition', 'validation']);
 for (const setting of ['condition', 'calculation', 'validation']) {
   const invalid = structuredClone(schema);
   if (setting === 'condition') invalid.components[4].conditional.json = {_sum: [1, 2]};
@@ -61,7 +69,8 @@ for (const evaluator of evaluators) {
     assert.deepEqual([...categories].sort(), ['calculation', 'condition', 'validation']);
     assert.throws(() => assert.equal(rows[0].actual.total, rows[0].expected.total + 1));
     reports.push({backend: evaluator.backend, renderer: '@formio/js@5.6.1', environment: 'jsdom@26.1.0',
-      rows, calls: hook.calls, purposes: [...categories].sort(), negativeControl: true, passed: true});
+      rows, calls: hook.calls, purposes: [...categories].sort(), negativeControl: true,
+      ruleAccessorAndToJsonRejected: true, nestedLayoutAndOpaqueDataPreflight: true, passed: true});
   } finally {
     await form.destroy();
     hook.restore();
@@ -77,6 +86,20 @@ for (const evaluator of evaluators) {
   assert.throws(() => jsonLogic.apply(schema.components[3].calculateValue, {data: hugeData}));
   assert.throws(() => guarded.assertHealthy());
   guarded.restore();
+  for (const property of ['getter', 'toJSON']) {
+    let invoked = false;
+    const hostile = structuredClone(schema.components[3].calculateValue);
+    if (property === 'getter') Object.defineProperty(hostile, '*', {enumerable: true,
+      get() { invoked = true; return [1, 2]; }});
+    else hostile.toJSON = () => { invoked = true; return schema.components[3].calculateValue; };
+    const strict = installFormioJsonLogic(jsonLogic, evaluator, schema);
+    try {
+      assert.throws(() => jsonLogic.apply(hostile, {data: {quantity: 2, price: 3}}), error => error.kind === 'invalid_input');
+      assert.equal(invoked, false, `${property} must not execute before preflight rejection`);
+      assert.equal(strict.calls, 0);
+      assert.throws(() => strict.assertHealthy(), error => error.kind === 'invalid_input');
+    } finally { strict.restore(); }
+  }
   console.log(`${evaluator.backend}: three actual Form.io renderer scenarios passed; hook restoration and error gate passed`);
 }
 await mkdir(new URL('../output/sdk', import.meta.url), {recursive: true});

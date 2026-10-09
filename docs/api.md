@@ -1,6 +1,6 @@
 # API and integration
 
-The project provides a portable JSONLogic evaluation core and a native [QueryX/foxql adapter](queryx-integration.md). Version 0.2.0 includes evaluation, [scoped analysis and batch APIs](analysis-batch.md), and the native query adapter. The [JS/Wasm GC SDK and Form.io adapter](sdk-formio.md) build from source; no prebuilt npm package is published.
+The project provides a portable JSONLogic evaluation core and a native [QueryX/foxql adapter](queryx-integration.md). Version 0.2.1 includes evaluation, [scoped analysis and batch APIs](analysis-batch.md), and the native query adapter. The [JS/Wasm GC SDK and Form.io adapter](sdk-formio.md) build from source or install from a local/CI tarball; the SDK is not published to the npm registry.
 
 ## QueryX import (native)
 
@@ -59,7 +59,7 @@ All three functions raise `LogicError`. `evaluate` returns:
 
 ## Browser and server use
 
-Compile the same MoonBit module to JS for a browser integration or to native/Wasm for a service. Transport rules and input as JSON and evaluate them at the application boundary. The source-built SDK exposes a JSON-text ABI and typed loaders for JS and Wasm GC. The browser example uses the actual Form.io renderer. Application HTTP endpoints and a prebuilt npm package are not included.
+Compile the same MoonBit module to JS for a browser integration or to native/Wasm for a service. Transport rules and input as JSON and evaluate them at the application boundary. The SDK exposes a JSON-text ABI and typed loaders for JS and Wasm GC; its relocatable tarball includes the compiled modules and dependency notices. The browser example uses the actual Form.io renderer. Applications supply their own HTTP endpoints.
 
 `log` never prints or performs I/O. Use `evaluate(...).logs` when you want to expose traces in your application. `apply` returns only the result.
 

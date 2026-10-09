@@ -8,7 +8,7 @@ ROOT = Path(__file__).resolve().parents[1]
 with tempfile.TemporaryDirectory(prefix='jsonlogic-consumer-') as directory:
     app = Path(directory)
     (app / 'src').mkdir()
-    (app / 'moon.mod').write_text('name = "example/jsonlogic-consumer"\nversion = "0.1.0"\nsource = "src"\nimport { "kaigeliang/jsonlogic@0.2.0" }\n')
+    (app / 'moon.mod').write_text('name = "example/jsonlogic-consumer"\nversion = "0.1.0"\nsource = "src"\nimport { "kaigeliang/jsonlogic@0.2.1" }\n')
     (app / 'moon.work').write_text('members = [".", ' + json.dumps(str(ROOT)) + ']\n')
     (app / 'src/moon.pkg').write_text('import { "kaigeliang/jsonlogic" @logic, "kaigeliang/jsonlogic/analysis" @analysis, "kaigeliang/jsonlogic/batch" @batch }\noptions("is-main": true)\n')
     (app / 'src/main.mbt').write_text('''fn main raise {
@@ -29,7 +29,7 @@ with tempfile.TemporaryDirectory(prefix='jsonlogic-consumer-') as directory:
         print(f'{target}: external consumer passed using the JSONLogic core package')
     # Import the public native adapter from a separate application, not an
     # in-repository example. Its Expr is the actual upstream QueryX type.
-    (app / 'moon.mod').write_text('name = "example/jsonlogic-consumer"\nversion = "0.1.0"\nsource = "src"\nimport { "kaigeliang/jsonlogic@0.2.0", "jaredzhou/queryx@0.2.1" }\n')
+    (app / 'moon.mod').write_text('name = "example/jsonlogic-consumer"\nversion = "0.1.0"\nsource = "src"\nimport { "kaigeliang/jsonlogic@0.2.1", "jaredzhou/queryx@0.2.1" }\n')
     (app / 'src/moon.pkg').write_text('import { "kaigeliang/jsonlogic/queryx" @adapter, "jaredzhou/queryx" @qx }\nsupported_targets = "native"\noptions("is-main": true)\n')
     (app / 'src/main.mbt').write_text('''fn main raise {
   let fields = [@adapter.Field::{ name: "age", kind: @adapter.FieldType::Number }]

@@ -1,6 +1,6 @@
 # 规则分析与批量执行
 
-Mooncakes 0.2.0 的 `kaigeliang/jsonlogic/analysis` 与 `kaigeliang/jsonlogic/batch` 支持 native、JS、Wasm、Wasm GC。native CLI 在 `src/cli/`。
+Mooncakes 0.2.1 的 `kaigeliang/jsonlogic/analysis` 与 `kaigeliang/jsonlogic/batch` 支持 native、JS、Wasm、Wasm GC。native CLI 在 `src/cli/`。
 
 ## 全分支静态分析
 

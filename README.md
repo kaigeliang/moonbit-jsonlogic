@@ -136,16 +136,16 @@ moon run src/examples/filter --target wasm-gc
 
 ## 在你的 MoonBit 项目中使用
 
-Mooncakes **0.2.0** 提供求值、规则分析、批量 API 和 native 查询适配器；旧版 0.1.0 只有求值内核。JS／Wasm GC SDK 从本仓库源码构建，未发布预构建 npm 包。在你的 MoonBit 项目中运行：
+Mooncakes **0.2.1** 提供求值、规则分析、批量 API 和 native 查询适配器；旧版 0.1.0 只有求值内核。JS／Wasm GC SDK 可从源码构建，或生成可安装的本地／CI 压缩包，见 [SDK 安装方法](docs/sdk-formio.md#安装到其他应用)。尚未发布到 npm registry。在你的 MoonBit 项目中运行：
 
 ```sh
-moon add kaigeliang/jsonlogic@0.2.0
+moon add kaigeliang/jsonlogic@0.2.1
 ```
 
 也可以通过源码 workspace 使用。例如把本仓库和你的 `app` 放在同一父目录，在 `app/moon.mod` 中加入：
 
 ```moonbit
-import { "kaigeliang/jsonlogic@0.2.0" }
+import { "kaigeliang/jsonlogic@0.2.1" }
 ```
 
 在 `app/moon.work` 中加入两个成员：
@@ -226,13 +226,15 @@ npm run check:types
 npm run build:sdk
 npm run check:sdk
 npm run check:formio
+npm run bundle:sdk
+npm run check:bundle
 npm run build:browser
 npx --no-install playwright install chromium
 npm run check:browser
 python3 -m unittest discover -s tests -p 'test_*.py' -v
 ```
 
-SDK 在 JS／Wasm GC 下各对照 315 个固定用例。Form.io 实际渲染器的调用与原版 JavaScript 逐项对照，并将捕获的规则／数据在 native 中重放。Chromium 检查真实键盘输入、字段显隐、金额重算、校验和后端切换；报告与截图保存到 `output/sdk/`、`output/playwright/`。
+SDK 在 JS／Wasm GC 下各对照 315 个固定用例；压缩包在仓库外离线安装后再次验证两后端与类型声明。Form.io 实际渲染器的调用与原版 JavaScript 逐项对照，并将捕获的规则／数据在 native 中重放。Chromium 检查真实键盘输入、字段显隐、金额重算、校验、后端切换及输入保留；报告与截图保存到 `output/sdk/`、`output/sdk-dist/`、`output/playwright/`。
 
 Form.io 接入只支持预检过的标准 JSONLogic 子集，拒绝 `_sum`、`getDate` 等框架扩展、脚本和集合规则。静态分析保留动态路径的不确定性，不证明类型或执行成功；批量预算对失败条目保守计费。完整边界见对应文档。
 

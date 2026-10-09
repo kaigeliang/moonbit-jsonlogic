@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.2.1
+
+- Reject Form.io rule accessors and `toJSON` functions before identity checks can invoke them; retain the rejection in hook diagnostics.
+- Traverse component layouts (`components`, `columns`, `rows`) without treating literal defaults or metadata as executable components.
+- Preserve interactive form submissions when switching JS/Wasm GC backends and running renderer self-checks.
+- Produce a relocatable npm tarball with compiled JS/Wasm GC modules, declarations and dependency license notices. Verify offline installation outside the source checkout, both backends against 315 fixtures, package exports and TypeScript consumption; upload the bundle in CI.
+
+The SDK tarball is a local/CI distribution, not an npm registry publication.
+
 ## 0.2.0
 
 - Add static rule analysis with JSON Pointers, root/element/reduce scopes, static and dynamic dependencies, all-branch diagnostics and input budgets.

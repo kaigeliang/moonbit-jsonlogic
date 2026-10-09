@@ -49,7 +49,11 @@ export function validateFormioSchema(schema) {
         rules.push({component: value.key, purpose, rule, path: path + suffix});
       }
     }
-    for (const [key, item] of Object.entries(value)) walk(item, child(path, key));
+    // Form.io layout containers nest components through these three properties.
+    // Defaults, metadata and rule literals are data, even when they contain type/key.
+    for (const key of ['components', 'columns', 'rows']) {
+      if (Array.isArray(value[key])) walk(value[key], child(path, key));
+    }
   }
   walk(schema, '');
   if (!rules.length) fail('form schema contains no supported JSONLogic rules');
@@ -99,13 +103,13 @@ function submissionValue(value, state, depth = 0) {
  */
 export function installFormioJsonLogic(jsonLogic, evaluator, schema, options = {}) {
   const rules = validateFormioSchema(schema);
-  const allowed = new Set(rules.map(({rule}) => JSON.stringify(rule)));
+  const allowed = new Set(rules.map(({rule}) => serializeJson(rule)));
   const previous = jsonLogic.apply;
   const diagnostics = [];
   let calls = 0;
   function replacement(rule, context = {}) {
     try {
-      if (!allowed.has(JSON.stringify(rule))) fail('JSONLogic rule was not preflighted in this form schema');
+      if (!allowed.has(serializeJson(rule))) fail('JSONLogic rule was not preflighted in this form schema');
       const data = {};
       const state = {remaining: 100000, active: new WeakSet()};
       for (const key of ['data', 'row', 'input', 'value']) {

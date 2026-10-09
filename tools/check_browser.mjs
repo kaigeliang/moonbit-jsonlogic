@@ -40,9 +40,10 @@ try {
   const match = result.match(/### Result\s*\n([\s\S]*?)(?=\n### |$)/);
   if (!match) throw new Error(`CLI did not return a browser report: ${result}`);
   const report = JSON.parse(match[1]);
-  if (report.passed !== true || report.rows.length !== 6) throw new Error('incomplete browser report');
+  if (report.passed !== true || report.rows.length !== 6 || !report.submissionPreservedAcrossBackends ||
+      !report.submissionPreservedAfterSelfCheck) throw new Error('incomplete browser report');
   await writeFile(path.join(output, 'browser-report.json'), JSON.stringify(report, null, 2) + '\n');
-  console.log('Chromium: 6 actual input scenarios and JS → Wasm GC → JS reload passed; no browser errors');
+  console.log('Chromium: 6 actual input scenarios, backend switches and self-check input preservation passed; no browser errors');
 } finally {
   try { run(['close']); } catch {}
   server.kill('SIGTERM');

@@ -18,14 +18,16 @@ function setBusy(busy) {
   selector.disabled = busy;
   document.querySelector('#validate').disabled = busy;
   document.querySelector('#run-checks').disabled = busy;
+  document.querySelector('#form').inert = busy;
 }
 
 async function start(backend) {
   setBusy(true);
   status.textContent = `正在加载 ${backend}…`;
+  const evaluator = await loaders[backend]();
+  const submission = form ? structuredClone(form.submission) : null;
   if (form) { await form.destroy(); form = null; }
   if (hook) { hook.restore(); hook = null; }
-  const evaluator = await loaders[backend]();
   hook = installFormioJsonLogic(jsonLogic, evaluator, schema, {onEvaluation(event) {
     trace.textContent = JSON.stringify(event, null, 2);
   }});
@@ -36,6 +38,10 @@ async function start(backend) {
       catch (error) { next(error.message); }
     }},
   });
+  if (submission) {
+    await form.setSubmission(submission);
+    form.checkData(form.data, {});
+  }
   hook.assertHealthy();
   status.textContent = `${backend} 已接入；${hook.rules.length} 条 JSONLogic 配置，${hook.calls} 次 MoonBit 调用`;
   setBusy(false);
@@ -43,6 +49,7 @@ async function start(backend) {
 }
 function failed(error) {
   loading = false;
+  document.querySelector('#form').inert = false;
   selector.disabled = false;
   document.querySelector('#validate').disabled = true;
   document.querySelector('#run-checks').disabled = true;
@@ -64,7 +71,14 @@ document.querySelector('#run-checks').addEventListener('click', async () => {
   if (loading) return;
   setBusy(true);
   try {
-    const rows = await runFormioScenarios(form, hook);
+    const submission = structuredClone(form.submission);
+    let rows;
+    try { rows = await runFormioScenarios(form, hook); }
+    finally {
+      await form.setSubmission(submission);
+      form.checkData(form.data, {});
+      hook.assertHealthy();
+    }
     const passed = rows.every(row => row.passed);
     checks.textContent = JSON.stringify({backend: selector.value, passed, rows,
       calls: hook.calls, diagnostics: hook.diagnostics}, null, 2);
