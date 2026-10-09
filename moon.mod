@@ -1,6 +1,6 @@
 name = "kaigeliang/jsonlogic"
 
-version = "0.1.0"
+version = "0.2.0"
 
 readme = "README.md"
 
@@ -10,7 +10,7 @@ license = "MIT"
 
 keywords = [ "jsonlogic", "rules", "interpreter", "queryx" ]
 
-description = "Portable JSONLogic rule evaluation with native QueryX/foxql integration"
+description = "Portable JSONLogic evaluation, scoped analysis, batch execution and native QueryX integration"
 
 source = "src"
 

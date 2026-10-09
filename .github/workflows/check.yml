@@ -32,7 +32,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: '22'
+          node-version: '24'
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -55,7 +55,7 @@ jobs:
         run: |
           for target in native js wasm wasm-gc; do
             moon test --target "$target"
-            for example in form order filter; do
+            for example in form order filter analysis batch; do
               moon run "src/examples/$example" --target "$target"
             done
           done
@@ -71,6 +71,26 @@ jobs:
           node tools/queryx-fixtures/generate.mjs --check
       - name: Verify JSONLogic to QueryX and PostgreSQL integration
         run: python3 tools/check_queryx.py
+      - name: SDK, TypeScript and actual Form.io renderer integration
+        run: |
+          npm ci
+          npm run check:types
+          npm run build:sdk
+          npm run check:sdk
+          npm run check:formio
+      - name: Actual browser inputs and backend switching
+        run: |
+          npm run build:browser
+          npx --no-install playwright install --with-deps chromium
+          npm run check:browser
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: jsonlogic-sdk-formio-browser
+          path: |
+            output/sdk/*.json
+            output/playwright/
+          if-no-files-found: ignore
       - uses: actions/upload-artifact@v4
         if: always()
         with:

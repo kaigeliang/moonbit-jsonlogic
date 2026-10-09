@@ -4,9 +4,22 @@
 
 本项目让应用在 MoonBit 中执行已有的 JSONLogic 业务规则。规则以 JSON 保存和传递，同一份规则可用于动态表单、订单计算、集合筛选和后端条件查询。
 
-仓库源码提供 **JSONLogic 求值库**与 **native QueryX/foxql 适配器**。求值库支持内置操作、短路求值、集合局部作用域、日志捕获、结构化错误和执行预算，并在 native、JavaScript、Wasm、Wasm GC 四后端对照验证。查询模块在明确的字段类型和非空约束下生成现有 QueryX 表达式，复用 foxql 输出参数化 SQL。接入规范见 [查询接入文档](docs/queryx-integration.md)。Mooncakes 已发布的 0.1.0 包含求值库；查询适配器目前通过源码 workspace 使用。
+提供 **JSONLogic 求值库、规则分析、批量执行 API／CLI、JavaScript／Wasm GC SDK** 与 **native QueryX/foxql 适配器**。求值库支持内置操作、短路求值、集合局部作用域、日志捕获、结构化错误和执行预算，并在 native、JavaScript、Wasm、Wasm GC 四后端对照验证。Form.io 示例把真实表单的显示条件、计算值与校验交给 MoonBit 执行。查询模块在明确的字段类型和非空约束下生成现有 QueryX 表达式，复用 foxql 输出参数化 SQL。
 
-This project executes existing JSONLogic business rules in MoonBit across native, JavaScript, Wasm and Wasm GC targets. The portable runtime supports standard built-in operations with explicit compatibility boundaries, structured errors and execution budgets. A native QueryX/foxql adapter imports typed filter rules into the existing query pipeline and is checked against actual PostgreSQL results. The published 0.1.0 package contains the evaluation core; the query adapter is available from source.
+This project executes existing JSONLogic business rules in MoonBit across native, JavaScript, Wasm and Wasm GC targets. It includes scoped rule analysis, budgeted batch execution, a source-built JS/Wasm GC SDK and actual Form.io integration. The native QueryX/foxql adapter imports typed filter rules into the existing query pipeline and is checked against PostgreSQL results.
+
+## 浏览器表单演示
+
+```sh
+moon update
+npm ci
+npm run build:browser
+npm run serve:browser
+```
+
+打开终端显示的本地地址（默认 `http://127.0.0.1:4175/`）。修改年龄查看字段显隐，修改数量和单价查看金额重算，输入 `MOON` 或错误校验码查看验证结果。切换 JavaScript／Wasm GC 后端或点击“运行接入验证”。这是 Form.io 5.6.1 实际渲染器，规则求值由编译后的 MoonBit 完成；不回退到原 JavaScript 求值器。
+
+SDK、类型声明、表单接入支持范围与验证命令见 [SDK 与 Form.io](docs/sdk-formio.md)。规则分析和批量执行见 [分析与批量 API](docs/analysis-batch.md)。
 
 ## 目标用户与应用接入
 
@@ -58,6 +71,10 @@ python3 tools/check_queryx.py
 | --- | --- |
 | `src/` | JSONLogic 求值库；供应用安装与调用 |
 | `src/queryx/` | native JSONLogic 筛选规则导入与记录校验 |
+| `src/analysis/`、`src/batch/` | 作用域／依赖分析与带预算的规则集执行 |
+| `src/cli/` | native JSON 批量请求 CLI |
+| `src/interop/`、`sdk/` | 编译导出、JS／Wasm GC 加载器及 TypeScript 声明 |
+| `examples/browser/` | 真实 Form.io 表单与浏览器演示 |
 | `src/examples/queryx/` | 调用实际 QueryX/foxql 的 native 接入程序 |
 | `compat/`、`tools/`、`tests/` | 与原版 JavaScript 对照的回归验证；不进入应用运行路径 |
 | `docs/queryx-integration.md` | 查询接入约定、复现方法和扩展范围 |
@@ -96,7 +113,7 @@ JSONLogic 核心包与 `compat` 对照程序只导入 MoonBit 标准库。查询
 
 ## JSONLogic 求值库：快速运行
 
-需要 MoonBit 工具链；兼容性验证另需 Node.js 22+ 和 Python 3.10+。已验证的工具链为 MoonBit CLI `0.1.20260920` / moonc `v0.10.14+7d59c7ec9`。
+需要 MoonBit 工具链；完整 SDK／表单验证另需 Node.js 24+ 和 Python 3.10+。Node 22 可以运行 JS，但缺少当前 Wasm GC SDK 的字符串导入支持。已验证的工具链为 MoonBit CLI `0.1.20260920` / moonc `v0.10.14+7d59c7ec9`。
 
 ```sh
 git clone https://github.com/kaigeliang/moonbit-jsonlogic.git
@@ -119,16 +136,16 @@ moon run src/examples/filter --target wasm-gc
 
 ## 在你的 MoonBit 项目中使用
 
-基础求值库 0.1.0 已发布到 [Mooncakes](https://mooncakes.io/docs/kaigeliang/jsonlogic)，不包含 QueryX/foxql 适配器。在你的 MoonBit 项目中运行：
+Mooncakes **0.2.0** 提供求值、规则分析、批量 API 和 native 查询适配器；旧版 0.1.0 只有求值内核。JS／Wasm GC SDK 从本仓库源码构建，未发布预构建 npm 包。在你的 MoonBit 项目中运行：
 
 ```sh
-moon add kaigeliang/jsonlogic@0.1.0
+moon add kaigeliang/jsonlogic@0.2.0
 ```
 
 也可以通过源码 workspace 使用。例如把本仓库和你的 `app` 放在同一父目录，在 `app/moon.mod` 中加入：
 
 ```moonbit
-import { "kaigeliang/jsonlogic@0.1.0" }
+import { "kaigeliang/jsonlogic@0.2.0" }
 ```
 
 在 `app/moon.work` 中加入两个成员：
@@ -180,13 +197,17 @@ python3 tools/check_compat.py
 - 每次运行保存输入版本对应的观察结果与差异报告到 `output/compat/`。
 - 故意篡改一个结果的负向验证，确认比较器会拒绝错误输出。
 
-JSONLogic 的 14 项求值与错误行为单元测试在四个后端运行；Python 测试检查比较器会拒绝类型差异、缺失结果和无效输入。外部应用接入测试验证独立应用能够调用本库。
+72 项 MoonBit 单元测试覆盖求值（14）、查询适配（16，仅 native）、规则分析（26）和批量执行（16）；各后端运行其支持的测试。Python 测试检查比较器拒绝差异、CLI 的退出码和输入失败路径。外部应用接入测试验证独立应用能够调用公共 API。
 
 ## 仓库内容
 
 ```text
 src/                  JSONLogic 运行库与单元测试
 src/queryx/           native 筛选规则接入适配器与单元测试
+src/analysis/         全分支静态分析、作用域与字段依赖
+src/batch/、src/cli/   带预算的规则集 API 与 native CLI
+src/interop/、sdk/     JS／Wasm GC JSON ABI、加载器与类型声明
+examples/browser/     Form.io 实际表单演示
 src/examples/         基础求值示例与 native 查询接入程序
 compat/               跨实现、跨后端的验证程序
 tests/                边界输入 fixtures
@@ -197,15 +218,23 @@ docs/                 基础 API、兼容性说明与查询接入约定
 
 修改 fixtures 后执行 `python3 tools/generate_cases.py && moon fmt`。CI 会检查 fixtures、公共 API、各后端单元测试、示例、兼容结果及比较器失败路径。
 
-## 后续开发方向
+## SDK 与应用接入验证
 
-以下内容尚未交付，验收以可运行接口、真实应用接入和独立结果对照为准：
+```sh
+npm ci
+npm run check:types
+npm run build:sdk
+npm run check:sdk
+npm run check:formio
+npm run build:browser
+npx --no-install playwright install chromium
+npm run check:browser
+python3 -m unittest discover -s tests -p 'test_*.py' -v
+```
 
-1. **JavaScript／Wasm GC SDK 与表单接入**：提供 JSON 输入输出接口、加载器和类型声明。接入 Form.io 的标准 JSONLogic 条件、计算值与验证配置，实际操作表单并与原求值器、native 求值结果对照。框架自定义操作必须单独声明支持范围；Form.io 官方 [条件与验证文档](https://help.form.io/form-building/logic-and-conditions) 和 [计算值示例](https://formio.github.io/formio.js/app/examples/calculated.html) 提供配置来源。
-2. **规则分析与部署诊断**：在执行前报告操作、数据路径、动态依赖和规则位置，区分顶层数据、集合元素与 reduce 的作用域。分析结果用于导入检查和接入配置诊断；执行预算继续由求值器执行。
-3. **规则集批量执行**：提供带规则 ID 的批量 API 和 native CLI，逐条输出结果、日志、诊断与资源消耗，并限制单条与整批执行预算。用于复核已有规则目录和后端批处理。
+SDK 在 JS／Wasm GC 下各对照 315 个固定用例。Form.io 实际渲染器的调用与原版 JavaScript 逐项对照，并将捕获的规则／数据在 native 中重放。Chromium 检查真实键盘输入、字段显隐、金额重算、校验和后端切换；报告与截图保存到 `output/sdk/`、`output/playwright/`。
 
-兼容性比较、fixtures 和报告脚本作为上述功能的开发验证工具。新增功能完成各自的实现与验证后形成真实开发提交。
+Form.io 接入只支持预检过的标准 JSONLogic 子集，拒绝 `_sum`、`getDate` 等框架扩展、脚本和集合规则。静态分析保留动态路径的不确定性，不证明类型或执行成功；批量预算对失败条目保守计费。完整边界见对应文档。
 
 ## 许可证与来源
 
@@ -213,3 +242,4 @@ JSONLogic 采用 MIT 许可证。
 
 - **JSONLogic**：MoonBit 移植参考 Jeremy Wadhams 的 `json-logic-js`；标准规则格式及原版操作语义归于上游。原版代码和官方测试保留 MIT 许可证；固定提交、文件校验值及来源见 [来源记录](third_party/json-logic-js/README.md)。
 - **查询生态**：QueryX 0.2.1 和 foxql 0.1.3 来自 Jared Zhou 的 [moonbase](https://github.com/jaredzhou/moonbase)，采用 Apache-2.0；其表达式与 SQL 桥接能力归于上游。React Query Builder 8.24.3 仅用于产生开发 fixtures，来源与版本记录在 fixture 和 npm 锁文件中。
+- **表单与开发验证**：Form.io `@formio/js` 5.6.1 使用 MIT；esbuild、jsdom、TypeScript 为开发依赖，Playwright CLI 使用 Apache-2.0。版本固定在 npm 锁文件；表单 schema、SDK 和适配逻辑由本项目提供。

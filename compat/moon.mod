@@ -5,5 +5,5 @@ version = "0.1.0"
 source = "src"
 
 import {
-  "kaigeliang/jsonlogic@0.1.0",
+  "kaigeliang/jsonlogic@0.2.0",
 }

@@ -1,8 +1,8 @@
 # API and integration
 
-The project provides a portable JSONLogic evaluation core and a native [QueryX/foxql adapter](queryx-integration.md). The published Mooncakes 0.1.0 release contains the evaluation core; the query adapter is available from source. Planned browser SDK, rule-analysis and batch APIs are not part of the current release.
+The project provides a portable JSONLogic evaluation core and a native [QueryX/foxql adapter](queryx-integration.md). Version 0.2.0 includes evaluation, [scoped analysis and batch APIs](analysis-batch.md), and the native query adapter. The [JS/Wasm GC SDK and Form.io adapter](sdk-formio.md) build from source; no prebuilt npm package is published.
 
-## QueryX import (native, source workspace)
+## QueryX import (native)
 
 Import `kaigeliang/jsonlogic/queryx` as `@adapter`. The package returns the actual upstream QueryX `Expr`:
 
@@ -59,7 +59,7 @@ All three functions raise `LogicError`. `evaluate` returns:
 
 ## Browser and server use
 
-Compile the same MoonBit module to JS for a browser integration or to native/Wasm for a service. Transport rules and input as JSON and evaluate them at the application boundary. This repository provides the evaluator; application HTTP endpoints and a prebuilt npm/browser wrapper are not included.
+Compile the same MoonBit module to JS for a browser integration or to native/Wasm for a service. Transport rules and input as JSON and evaluate them at the application boundary. The source-built SDK exposes a JSON-text ABI and typed loaders for JS and Wasm GC. The browser example uses the actual Form.io renderer. Application HTTP endpoints and a prebuilt npm package are not included.
 
 `log` never prints or performs I/O. Use `evaluate(...).logs` when you want to expose traces in your application. `apply` returns only the result.
 
