@@ -1,0 +1,6 @@
+{
+  "name": "@kaigeliang/jsonlogic-source-sdk",
+  "private": true,
+  "type": "module",
+  "exports": {".": {"types": "./index.d.mts", "import": "./index.mjs"}, "./formio": {"types": "./formio.d.mts", "import": "./formio.mjs"}}
+}

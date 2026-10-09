@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MoonBit JSONLogic · Form.io 接入</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/node_modules/@formio/js/dist/formio.form.min.css">
+<style>
+body {font-family: system-ui, sans-serif; margin: 0; background: #f4f6fa; color: #17233a;}
+main {max-width: 900px; margin: 36px auto; padding: 28px; background: white; border-radius: 16px;}
+h1 {font-size: 26px;} p {line-height: 1.6;} .controls {display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin: 20px 0;}
+button,select {font: inherit; padding: 8px 14px;} #status {font-weight: 600;} #form {margin: 24px 0;}
+.form-group {margin-bottom: 14px;} label {display: block; margin-bottom: 5px;} input.form-control {width: 100%; padding: 9px; box-sizing: border-box;}
+pre {background: #eff3f8; padding: 16px; overflow: auto; white-space: pre-wrap; border-radius: 8px;}
+#checks {border-left: 4px solid #5267de; padding-left: 12px;} .alert-danger {color: #a12a34;}
+</style>
+</head>
+<body><main>
+<h1>MoonBit JSONLogic · Form.io 接入</h1>
+<p>使用 Form.io 5.6.1 实际渲染器。下面的显示条件、金额计算与输入校验，均交给编译后的 MoonBit JSONLogic 执行。切换 JS / Wasm GC 可验证同一套表单配置。</p>
+<div class="controls"><label for="backend">执行目标</label><select id="backend"><option value="js">MoonBit JavaScript</option><option value="wasm-gc">MoonBit Wasm GC</option></select><button id="validate" type="button">验证当前表单</button><button id="run-checks" type="button">运行接入验证</button></div>
+<p id="status" role="status">正在加载…</p><div id="form"></div>
+<h2>验证结果</h2><pre id="checks">尚未运行</pre>
+<h2>最近一次 MoonBit 执行</h2><pre id="trace">等待规则调用</pre>
+<p>本示例只接入已预检的标准 JSONLogic 子集；Form.io 自定义操作（如 _sum、getDate）会被拒绝。SDK 与接入模块目前从源码构建。</p>
+</main><script type="module" src="/output/browser/app.mjs"></script></body></html>

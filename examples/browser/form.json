@@ -1,0 +1,11 @@
+{
+  "display": "form",
+  "components": [
+    {"type": "number", "key": "age", "label": "Age / 年龄", "input": true, "defaultValue": 20, "validate": {"required": true}},
+    {"type": "number", "key": "quantity", "label": "Quantity / 数量", "input": true, "defaultValue": 2, "validate": {"required": true}},
+    {"type": "number", "key": "price", "label": "Unit price / 单价", "input": true, "defaultValue": 12.5, "validate": {"required": true}},
+    {"type": "number", "key": "total", "label": "Total / JSONLogic 计算金额", "input": true, "disabled": true, "calculateValue": {"*": [{"var": "data.quantity"}, {"var": "data.price"}]}},
+    {"type": "textfield", "key": "adultNote", "label": "Adult note / 满 18 岁显示", "input": true, "clearOnHide": false, "conditional": {"json": {">=": [{"var": "data.age"}, 18]}}},
+    {"type": "textfield", "key": "code", "label": "Code / 输入 MOON 验证通过", "input": true, "defaultValue": "MOON", "validate": {"json": {"if": [{"===": [{"var": "input"}, "MOON"]}, true, "Code must equal MOON"]}}}
+  ]
+}

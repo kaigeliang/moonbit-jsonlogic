@@ -1,0 +1,18 @@
+import {
+  "kaigeliang/jsonlogic" @logic,
+  "moonbitlang/core/json",
+}
+
+pkgtype(kind: "foreign_library")
+
+supported_targets = "+js+wasm-gc"
+
+options(
+  link: {
+    "js": { "format": "esm" },
+    "wasm-gc": {
+      "use-js-builtin-string": true,
+      "imported-string-constants": "_",
+    },
+  },
+)
