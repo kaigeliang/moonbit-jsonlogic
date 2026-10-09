@@ -1,0 +1,5 @@
+import {
+  "kaigeliang/jsonlogic" @logic,
+  "moonbitlang/core/json",
+  "moonbitlang/core/double",
+} for "test"

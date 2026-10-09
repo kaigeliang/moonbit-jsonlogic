@@ -1,0 +1,46 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "kaigeliang/jsonlogic/batch"
+
+import {
+  "kaigeliang/jsonlogic",
+}
+
+// Values
+pub fn execute(Array[Rule], Json, max_rules? : Int, max_steps_per_rule? : Int, max_total_steps? : Int, max_input_nodes? : Int, max_input_string_units? : Int, max_depth? : Int) -> Report raise BatchError
+
+// Errors
+pub(all) suberror BatchError {
+  InvalidRequest(String, String)
+}
+pub fn BatchError::to_json(Self) -> Json
+pub fn BatchError::to_string(Self) -> String
+
+// Types and methods
+pub(all) struct ItemResult {
+  id : String
+  outcome : Outcome
+  budget_charged : Int
+}
+
+pub(all) enum Outcome {
+  Success(@jsonlogic.Evaluation)
+  Failure(@jsonlogic.LogicError)
+  BatchLimitExceeded
+}
+
+pub(all) struct Report {
+  results : Array[ItemResult]
+  steps_charged : Int
+  successful : Int
+  failed : Int
+}
+pub fn Report::to_json(Self) -> Json
+
+pub(all) struct Rule {
+  id : String
+  rule : Json
+}
+
+// Type aliases
+
+// Traits

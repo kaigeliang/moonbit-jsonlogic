@@ -1,0 +1,89 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "kaigeliang/jsonlogic/analysis"
+
+import {
+  "moonbitlang/core/debug",
+}
+
+// Values
+pub fn analyze(Json, max_nodes? : Int, max_depth? : Int) -> Analysis raise AnalysisError
+
+pub fn check(Json, max_nodes? : Int, max_depth? : Int) -> Analysis raise AnalysisError
+
+// Errors
+pub(all) suberror AnalysisError {
+  InvalidInput(String, String)
+  LimitExceeded(String)
+  InvalidRule(String, String)
+}
+pub fn AnalysisError::to_string(Self) -> String
+
+// Types and methods
+pub(all) struct Analysis {
+  scopes : Array[Scope]
+  operations : Array[Operation]
+  dependencies : Array[Dependency]
+  diagnostics : Array[Diagnostic]
+  nodes_used : Int
+}
+pub fn Analysis::has_dynamic_paths(Self) -> Bool
+pub fn Analysis::is_valid(Self) -> Bool
+pub fn Analysis::root_paths(Self) -> Array[String]
+
+pub(all) struct Dependency {
+  scope_id : Int
+  kind : DependencyKind
+  pointer : String
+  operation : String
+}
+
+pub(all) enum DependencyKind {
+  StaticPath(String)
+  WholeScope
+  DynamicPath
+} derive(Eq, @debug.Debug)
+pub fn DependencyKind::equal(Self, Self) -> Bool
+pub fn DependencyKind::not_equal(Self, Self) -> Bool
+pub fn DependencyKind::to_repr(Self) -> @debug.Repr
+
+pub(all) struct Diagnostic {
+  code : DiagnosticCode
+  pointer : String
+  message : String
+}
+
+pub(all) enum DiagnosticCode {
+  UnknownOperation
+  MissingArgument(Int)
+  InvalidStructure
+} derive(Eq, @debug.Debug)
+pub fn DiagnosticCode::equal(Self, Self) -> Bool
+pub fn DiagnosticCode::not_equal(Self, Self) -> Bool
+pub fn DiagnosticCode::to_repr(Self) -> @debug.Repr
+
+pub(all) struct Operation {
+  name : String
+  pointer : String
+  scope_id : Int
+}
+
+pub(all) struct Scope {
+  id : Int
+  kind : ScopeKind
+  parent_id : Int?
+  source_pointer : String
+  body_pointer : String
+}
+
+pub(all) enum ScopeKind {
+  Root
+  Element
+  Reduction
+} derive(Eq, @debug.Debug)
+pub fn ScopeKind::equal(Self, Self) -> Bool
+pub fn ScopeKind::not_equal(Self, Self) -> Bool
+pub fn ScopeKind::to_repr(Self) -> @debug.Repr
+
+// Type aliases
+
+// Traits

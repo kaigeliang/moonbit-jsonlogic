@@ -1,0 +1,5 @@
+import {
+  "kaigeliang/jsonlogic/batch" @runner,
+}
+
+pkgtype(kind: "executable")

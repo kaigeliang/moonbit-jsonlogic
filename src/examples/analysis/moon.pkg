@@ -1,0 +1,5 @@
+import {
+  "kaigeliang/jsonlogic/analysis" @rule_analysis,
+}
+
+pkgtype(kind: "executable")
